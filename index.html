@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Dan Wilds — Design Studio</title>
+<style>
+  :root {
+    --nav-h: 92px;
+    --fab: 76px;
+    --electric: #3b82f6;
+    --coral: #f43f5e;
+    --violet: #8b5cf6;
+    --cyan: #22d3ee;
+    --lime: #a3e635;
+    --ink: #06080f;
+    --spring: cubic-bezier(.22, 1.2, .36, 1);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+    --header-h: 64px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--ink);
+    color: rgba(255,255,255,.75);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Bar */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: calc(var(--header-h) + var(--safe-top));
+    padding-top: var(--safe-top);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 18px;
+    padding-right: 18px;
+    pointer-events: none;
+  }
+  .topbar > * { pointer-events: auto; }
+
+  /* Logo */
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: #fff;
+    transition: transform 240ms var(--spring), opacity 280ms ease, visibility 280ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .logo:active { transform: scale(.96); }
+  .logo:focus-visible {
+    outline: 2px solid rgba(59,130,246,.6);
+    outline-offset: 4px;
+    border-radius: 10px;
+  }
+  body.menu-open .logo {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .logo__mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #f43f5e 100%);
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: -.03em;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(59,130,246,.4);
+    flex-shrink: 0;
+  }
+
+  .logo__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .logo__name {
+    font-size: 14.5px;
+    font-weight: 650;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    color: #fff;
+  }
+  .logo__tag {
+    font-size: 9.5px;
+    font-weight: 550;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(139,92,246,.95);
+  }
+
+  @media (max-width: 400px) {
+    .logo__text { display: none; }
+  }
+
+  /* Hamburger Toggle & Icon Fix */
+  .nav__toggle {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+    transition: transform 240ms var(--spring);
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+  .nav__toggle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: background 220ms ease, border-color 220ms, box-shadow 220ms;
+    z-index: 0;
+  }
+  .nav__toggle .icon--menu {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    overflow: visible;
+  }
+  .nav__toggle:hover::before {
+    background: rgba(255,255,255,.14);
+    border-color: rgba(255,255,255,.2);
+  }
+  .nav__toggle:active { transform: scale(.88); }
+  .nav__toggle:focus-visible {
+    outline: 2px solid rgba(59,130,246,.6);
+    outline-offset: 3px;
+  }
+  .nav__toggle[aria-expanded="true"]::before {
+    background: rgba(255,255,255,.16);
+    border-color: rgba(255,255,255,.22);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 10px 28px rgba(0,0,0,.35);
+  }
+
+  /* Line animations fixed for non-clipping center transforms */
+  .icon--menu .line {
+    transition: transform 320ms var(--spring), opacity 200ms ease;
+    transform-box: fill-box;
+    transform-origin: center;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .nav__toggle[aria-expanded="true"] .icon--menu .top {
+    transform: translateY(5px) rotate(45deg);
+  }
+  .nav__toggle[aria-expanded="true"] .icon--menu .mid {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  .nav__toggle[aria-expanded="true"] .icon--menu .bot {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: calc(var(--header-h) + var(--safe-top) + 48px) 28px calc(var(--nav-h) + 80px);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% 10%, rgba(59,130,246,.2), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 85% 70%, rgba(244,63,94,.14), transparent 50%),
+      radial-gradient(ellipse 55% 40% at 15% 75%, rgba(139,92,246,.12), transparent 45%),
+      linear-gradient(165deg, #070b14 0%, #05080f 55%, #04060c 100%);
+    z-index: 0;
+  }
+  .hero__orb {
+    position: absolute;
+    width: min(520px, 120vw);
+    height: min(520px, 120vw);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(59,130,246,.28), rgba(139,92,246,.14) 40%, transparent 70%);
+    filter: blur(50px);
+    top: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 0;
+    animation: orbFloat 12s ease-in-out infinite;
+  }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+    50% { transform: translateX(-50%) translateY(-24px) scale(1.06); }
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hero__eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 24px;
+  }
+  .hero__eyebrow::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 3px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #f43f5e);
+    margin: 16px auto 0;
+    border-radius: 3px;
+  }
+  .hero__title {
+    margin: 0;
+    font-size: clamp(40px, 9.5vw, 72px);
+    font-weight: 700;
+    letter-spacing: -.045em;
+    line-height: 1.04;
+    color: #fff;
+    text-shadow: 0 6px 40px rgba(0,0,0,.45);
+  }
+  .hero__title span {
+    display: block;
+    background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 40%, #fb7185 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero__lead {
+    margin: 26px 0 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: rgba(255,255,255,.68);
+    max-width: 36ch;
+  }
+  .hero__meta {
+    margin-top: 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.45);
+  }
+  .hero__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f43f5e, #8b5cf6);
+  }
+  .hero__fade {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 160px;
+    background: linear-gradient(to top, var(--ink), transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Bottom Nav */
+  .nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: var(--nav-h);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px var(--safe-bot);
+    background: linear-gradient(180deg, rgba(8,12,20,.9), rgba(4,7,14,.97));
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+    border-top: 1px solid rgba(255,255,255,.07);
+    box-shadow: 0 -16px 56px rgba(0,0,0,.55);
+  }
+  .nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 110% 90% at 50% -50%, rgba(59,130,246,.12), transparent 60%);
+    pointer-events: none;
+  }
+  .nav__items {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .nav__item {
+    flex: 1 1 0;
+    min-width: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 4px;
+    color: rgba(255,255,255,.7);
+    text-decoration: none;
+    border-radius: 16px;
+    transition: transform 220ms var(--spring), color 180ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav__item:active { transform: scale(.91); }
+  .nav__item:focus-visible {
+    outline: 2px solid rgba(59,130,246,.55);
+    outline-offset: 3px;
+  }
+  .nav__svg { width: 22px; height: 22px; }
+  .nav__label { font-size: 11px; font-weight: 510; letter-spacing: .02em; }
+  .nav__fab {
+    position: relative;
+    bottom: 30px;
+    width: var(--fab);
+    height: var(--fab);
+    border-radius: 50%;
+    border: none;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #f43f5e 100%);
+    color: #fff;
+    font-size: 27px;
+    font-weight: 600;
+    box-shadow:
+      0 20px 50px rgba(59,130,246,.45),
+      0 8px 20px rgba(0,0,0,.4),
+      inset 0 1px 0 rgba(255,255,255,.35);
+    cursor: pointer;
+    transition: transform 280ms var(--spring);
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav__fab:active { transform: scale(.9) translateY(3px); }
+  .nav__fab:focus-visible {
+    outline: 3px solid rgba(59,130,246,.7);
+    outline-offset: 4px;
+  }
+  .nav__fab::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 22%, rgba(255,255,255,.4), transparent 48%);
+    pointer-events: none;
+  }
+
+  /* Mega Menu */
+  .mega {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .mega[aria-hidden="false"] {
+    pointer-events: auto;
+    visibility: visible;
+  }
+  .mega__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(2,5,12,.72);
+    opacity: 0;
+    transition: opacity 420ms ease;
+  }
+  .mega[aria-hidden="false"] .mega__backdrop { opacity: 1; }
+  .mega__panel {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    max-height: min(92vh, 880px);
+    background:
+      radial-gradient(ellipse 130% 55% at 50% -10%, rgba(59,130,246,.14), transparent 55%),
+      linear-gradient(170deg, #0c1320 0%, #0a101a 42%, #070c14 100%);
+    border-radius: 0 0 36px 36px;
+    box-shadow: 0 40px 110px rgba(0,0,0,.75);
+    transform: translateY(-112%) scale(.97);
+    opacity: 0;
+    transition: transform 580ms var(--spring), opacity 420ms ease;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    will-change: transform, opacity;
+  }
+  .mega[aria-hidden="false"] .mega__panel {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  .mega__panel::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6 35%, #f43f5e 70%, #22d3ee);
+  }
+  .mega__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 22px 10px;
+    padding-top: max(20px, calc(var(--safe-top) + 16px));
+  }
+  .mega__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .mega__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -.03em;
+  }
+  .mega__subtitle {
+    font-size: 11px;
+    font-weight: 550;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(139,92,246,.95);
+  }
+  .mega__scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 18px 44px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mega__featured {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .mega__card {
+    position: relative;
+    border-radius: 22px;
+    padding: 22px 18px 18px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #fff;
+    min-height: 122px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: transform 260ms var(--spring);
+  }
+  .mega__card:active { transform: scale(.96); }
+  .mega__card--a {
+    background: linear-gradient(145deg, #3b82f6 0%, #6366f1 45%, #8b5cf6 100%);
+    box-shadow: 0 14px 36px rgba(59,130,246,.38);
+  }
+  .mega__card--b {
+    background: linear-gradient(145deg, #f43f5e 0%, #e11d48 50%, #be123c 100%);
+    box-shadow: 0 14px 36px rgba(244,63,94,.32);
+  }
+  .mega__card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 85% 12%, rgba(255,255,255,.3), transparent 52%);
+    pointer-events: none;
+  }
+  .mega__card-icon {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 28px;
+    height: 28px;
+    opacity: .95;
+  }
+  .mega__card-label {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -.02em;
+    position: relative;
+    z-index: 1;
+  }
+  .mega__card-sub {
+    font-size: 12px;
+    opacity: .9;
+    margin-top: 3px;
+    position: relative;
+    z-index: 1;
+  }
+  .mega__section { margin-bottom: 28px; }
+  .mega__section-title {
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: rgba(255,255,255,.4);
+    margin: 0 0 13px 5px;
+  }
+  .mega__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .mega__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 8px 15px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.05);
+    text-decoration: none;
+    color: #fff;
+    transition: background 200ms, transform 240ms var(--spring), border-color 200ms;
+  }
+  .mega__link:active {
+    transform: scale(.94);
+    background: rgba(255,255,255,.09);
+  }
+  .mega__link:hover {
+    background: rgba(255,255,255,.07);
+    border-color: rgba(255,255,255,.1);
+  }
+  .mega__icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+  }
+  .mega__icon-wrap svg { width: 20px; height: 20px; }
+  .mega__link span {
+    font-size: 11.5px;
+    font-weight: 520;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .mega__link:nth-child(1) .mega__icon-wrap { background: linear-gradient(145deg, rgba(59,130,246,.4), rgba(59,130,246,.12)); }
+  .mega__link:nth-child(2) .mega__icon-wrap { background: linear-gradient(145deg, rgba(139,92,246,.4), rgba(139,92,246,.12)); }
+  .mega__link:nth-child(3) .mega__icon-wrap { background: linear-gradient(145deg, rgba(244,63,94,.35), rgba(244,63,94,.1)); }
+  .mega__link:nth-child(4) .mega__icon-wrap { background: linear-gradient(145deg, rgba(34,211,238,.35), rgba(34,211,238,.1)); }
+  .mega__link:nth-child(5) .mega__icon-wrap { background: linear-gradient(145deg, rgba(163,230,53,.32), rgba(163,230,53,.1)); }
+  .mega__link:nth-child(6) .mega__icon-wrap { background: linear-gradient(145deg, rgba(251,146,60,.35), rgba(251,146,60,.1)); }
+  .mega__link:nth-child(7) .mega__icon-wrap { background: linear-gradient(145deg, rgba(236,72,153,.35), rgba(236,72,153,.1)); }
+  .mega__link:nth-child(8) .mega__icon-wrap { background: linear-gradient(145deg, rgba(56,189,248,.35), rgba(56,189,248,.1)); }
+  .mega__link:nth-child(9) .mega__icon-wrap { background: linear-gradient(145deg, rgba(167,139,250,.35), rgba(167,139,250,.1)); }
+
+  .mega__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 7px;
+  }
+  .mega__list a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 16px;
+    border-radius: 16px;
+    color: #fff;
+    text-decoration: none;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.045);
+    font-size: 14.5px;
+    font-weight: 520;
+    transition: background 180ms, transform 220ms var(--spring);
+  }
+  .mega__list a:active {
+    transform: scale(.975);
+    background: rgba(255,255,255,.08);
+  }
+  .mega__list a:hover {
+    background: rgba(255,255,255,.06);
+  }
+  .mega__list a svg {
+    width: 19px;
+    height: 19px;
+    opacity: .75;
+    flex-shrink: 0;
+  }
+
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    opacity: .5;
+    background: rgba(255,255,255,.3);
+    pointer-events: none;
+    transition: transform 520ms cubic-bezier(.2,.9,.3,1), opacity 520ms ease;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    height: 1px; width: 1px;
+    overflow: hidden;
+    clip: rect(1px,1px,1px,1px);
+    white-space: nowrap;
+    border: 0; padding: 0; margin: -1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root { --spring: cubic-bezier(.3,.3,.3,.3); }
+    .hero__orb { animation: none; }
+    .mega__panel, .mega__backdrop, .icon--menu .line,
+    .nav__item, .nav__fab, .mega__card, .mega__link, .ripple, .logo {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .nav { background: rgba(8,12,20,.97); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <a href="#main" class="logo" aria-label="Dan Wilds — Home">
+      <div class="logo__mark">DW</div>
+      <div class="logo__text">
+        <span class="logo__name">Dan Wilds</span>
+        <span class="logo__tag">Studio</span>
+      </div>
+    </a>
+
+    <button class="nav__toggle" aria-expanded="false" aria-controls="mega-menu" aria-label="Open menu">
+      <svg class="icon icon--menu" viewBox="0 0 24 24" aria-hidden="true">
+        <line class="line top" x1="4" y1="7" x2="20" y2="7" />
+        <line class="line mid" x1="4" y1="12" x2="20" y2="12" />
+        <line class="line bot" x1="4" y1="17" x2="20" y2="17" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" id="main" tabindex="-1">
+    <div class="hero__orb" aria-hidden="true"></div>
+
+    <div class="hero__content">
+      <div class="hero__eyebrow">Dan Wilds</div>
+      <h1 class="hero__title">
+        Design that<br>
+        <span>commands attention</span>
+      </h1>
+      <p class="hero__lead">
+        Branding, identity, and visual systems for ambitious companies who refuse to blend in.
+      </p>
+      <div class="hero__meta">
+        <span>Branding</span>
+        <div class="hero__dot"></div>
+        <span>Identity</span>
+        <div class="hero__dot"></div>
+        <span>Digital</span>
+      </div>
+    </div>
+
+    <div class="hero__fade" aria-hidden="true"></div>
+  </section>
+
+  <!-- Mega Menu -->
+  <div id="mega-menu" class="mega" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mega-title">
+    <div class="mega__backdrop" data-close></div>
+    <div class="mega__panel">
+      <div class="mega__header">
+        <div class="mega__brand">
+          <h2 id="mega-title" class="mega__title">Dan Wilds</h2>
+          <div class="mega__subtitle">Design Studio</div>
+        </div>
+      </div>
+
+      <div class="mega__scroll">
+        <div class="mega__featured">
+          <a href="#contact" class="mega__card mega__card--a">
+            <svg class="mega__card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <div class="mega__card-label">Start a Project</div>
+            <div class="mega__card-sub">Tell us about your brand</div>
+          </a>
+          <a href="#work" class="mega__card mega__card--b">
+            <svg class="mega__card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <div class="mega__card-label">Selected Work</div>
+            <div class="mega__card-sub">Case studies & projects</div>
+          </a>
+        </div>
+
+        <div class="mega__section">
+          <h3 class="mega__section-title">Services</h3>
+          <div class="mega__grid">
+            <a href="#branding" class="mega__link">
+              <div class="mega__icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              </div>
+              <span>Branding</span>
+            </a>
+            <a href="#identity" class="mega__link">
+              <div class="mega__icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+              </div>
+              <span>Identity</span>
+            </a>
+            <a href="#web" class="mega__link">
+              <div class="mega__icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              </div>
+              <span>Web Design</span>
+            </a>
+            <a href="#uiux" class="mega__link">
+              <div class="mega__icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+              </div>
+              <span>UI / UX</span>
+            </a>
+            <a href="#packaging" class="mega__link">
+              <div class="mega__icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+              </div>
+              <span>Packaging</span>
+            </a>
+            <a href="#print" class="mega__link">
+              <div class="mega__icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              </div>
+              <span>Print</span>
+            </a>
+            <a href="#motion" class="mega__link">
+              <div class="mega__icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </div>
+              <span>Motion</span>
+            </a>
+            <a href="#art-direction" class="mega__link">
+              <div class="mega__icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="8.5" cy="18.5" r="2.5"/><circle cx="15.5" cy="18.5" r="2.5"/></svg>
+              </div>
+              <span>Art Direction</span>
+            </a>
+            <a href="#strategy" class="mega__link">
+              <div class="mega__icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </div>
+              <span>Strategy</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="mega__section">
+          <h3 class="mega__section-title">Studio</h3>
+          <ul class="mega__list">
+            <li>
+              <a href="#work">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Work & Case Studies
+              </a>
+            </li>
+            <li>
+              <a href="#about">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                About the Studio
+              </a>
+            </li>
+            <li>
+              <a href="#process">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Our Process
+              </a>
+            </li>
+            <li>
+              <a href="#journal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                Journal
+              </a>
+            </li>
+            <li>
+              <a href="#careers">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                Careers
+              </a>
+            </li>
+            <li>
+              <a href="#contact">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                Contact
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="nav" aria-label="Primary navigation">
+    <div class="nav__items" role="menubar">
+      <a class="nav__item" role="menuitem" href="#work" aria-label="Work">
+        <svg class="nav__svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="1" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="1" fill="currentColor"/><rect x="14" y="14" width="7" height="7" rx="1" fill="currentColor"/></svg>
+        <span class="nav__label">Work</span>
+      </a>
+      <a class="nav__item" role="menuitem" href="#services" aria-label="Services">
+        <svg class="nav__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z" fill="currentColor"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span class="nav__label">Services</span>
+      </a>
+      <button class="nav__fab" aria-label="Start a Project" id="primary-action">
+        <span aria-hidden="true">✦</span>
+      </button>
+      <a class="nav__item" role="menuitem" href="#about" aria-label="Studio">
+        <svg class="nav__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+        <span class="nav__label">Studio</span>
+      </a>
+      <a class="nav__item" role="menuitem" href="#contact" aria-label="Contact">
+        <svg class="nav__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="1.5" fill="none"/><polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+        <span class="nav__label">Contact</span>
+      </a>
+    </div>
+  </nav>
+
+  <div id="nav-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(function(){
+  const toggle = document.querySelector('.nav__toggle');
+  const mega = document.getElementById('mega-menu');
+  const panel = mega.querySelector('.mega__panel');
+  const announcer = document.getElementById('nav-announcer');
+  const fab = document.getElementById('primary-action');
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let prevActive = null;
+  let focusable = [];
+
+  function announce(t){
+    if(!announcer) return;
+    announcer.textContent = '';
+    setTimeout(() => announcer.textContent = t, 30);
+  }
+
+  function open(){
+    mega.setAttribute('aria-hidden','false');
+    toggle.setAttribute('aria-expanded','true');
+    document.body.classList.add('menu-open');
+    trap(panel);
+    announce('Menu opened');
+    if(!prefersReduced){
+      const items = panel.querySelectorAll('.mega__card, .mega__link, .mega__list a');
+      items.forEach((el, i) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(18px)';
+        try {
+          el.animate(
+            [
+              { opacity: 0, transform: 'translateY(18px)' },
+              { opacity: 1, transform: 'translateY(0)' }
+            ],
+            {
+              duration: 460,
+              easing: 'cubic-bezier(.22,1.2,.36,1)',
+              delay: 50 + i * 26,
+              fill: 'forwards'
+            }
+          );
+        } catch(_) {}
+      });
+    }
+  }
+
+  function close(){
+    mega.setAttribute('aria-hidden','true');
+    toggle.setAttribute('aria-expanded','false');
+    document.body.classList.remove('menu-open');
+    release();
+    toggle.focus();
+    announce('Menu closed');
+  }
+
+  toggle.addEventListener('click', () =>
+    toggle.getAttribute('aria-expanded') === 'true' ? close() : open()
+  );
+
+  mega.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
+
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && mega.getAttribute('aria-hidden') === 'false') close();
+  });
+
+  function trap(container){
+    prevActive = document.activeElement;
+    focusable = [...container.querySelectorAll('a,button,[tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.disabled);
+    if(focusable[0]) focusable[0].focus();
+    document.addEventListener('focus', enforce, true);
+  }
+
+  function enforce(e){
+    if(!panel.contains(e.target) && !toggle.contains(e.target)){
+      e.stopPropagation();
+      if(focusable[0]) focusable[0].focus();
+    }
+  }
+
+  function release(){
+    document.removeEventListener('focus', enforce, true);
+    if(prevActive) prevActive.focus();
+    prevActive = null;
+    focusable = [];
+  }
+
+  function ripple(target, x, y){
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 1.7;
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (x - rect.left - size/2) + 'px';
+    r.style.top = (y - rect.top - size/2) + 'px';
+    target.style.position = 'relative';
+    target.appendChild(r);
+    requestAnimationFrame(() => r.style.transform = 'scale(1)');
+    setTimeout(() => { r.style.opacity = '0'; r.style.transform = 'scale(1.5)'; }, 280);
+    setTimeout(() => r.remove(), 750);
+  }
+
+  [fab, toggle, ...document.querySelectorAll('.nav__item')].forEach(el => {
+    if(!el) return;
+    el.addEventListener('pointerdown', ev => {
+      if(prefersReduced) return;
+      ripple(el, ev.clientX, ev.clientY);
+    });
+  });
+
+  fab.addEventListener('click', () => {
+    if(navigator.vibrate) navigator.vibrate(14);
+    if(!prefersReduced){
+      try {
+        fab.animate(
+          [
+            { transform: 'scale(1)' },
+            { transform: 'scale(.88)' },
+            { transform: 'scale(1)' }
+          ],
+          { duration: 360, easing: 'cubic-bezier(.22,1.2,.36,1)' }
+        );
+      } catch(_) {}
+    }
+    announce('Start a project');
+  });
+})();
+</script>
+</body>
+</html>
